@@ -20,7 +20,7 @@ const ProfileCard = (props: User): React.JSX.Element => {
                     <ProfilePicture
                         userName={props.userName}
                         imageSrc={props.profilePicture}
-                        onImageChange={()=>{}}
+                        onImageChange={() => { }}
                     />
                     <div>
                         <h1 className="text-text_primary text-4xl">{props.userName || ""}</h1>
@@ -69,9 +69,8 @@ const CountCard = ({ icon: Icon, title, number, }: {
     );
 };
 
-const DashboardCard = ({ key, mediaName, mediaType, fileStatus, createdAt }: any) => {
-
-    let colorArray = {
+const DashboardCard = ({ mediaName, mediaType, fileStatus, createdAt }: any) => {
+    const colorArray: Record<string, { bgColor: string; textColor: string }> = {
         UPLOADING: {
             bgColor: "bg-uploading-bg",
             textColor: "text-uploading-text",
@@ -93,51 +92,82 @@ const DashboardCard = ({ key, mediaName, mediaType, fileStatus, createdAt }: any
             textColor: "text-ready-text",
         },
         FAILED: {
-            bgColor: "bg-failed-bg",
+            bgColor: "bg-failed-bg/20 border border-failed-bg/40",
             textColor: "text-failed-text",
-        }
+        },
+    };
+
+    const statusStyle = colorArray[fileStatus] ?? {
+        bgColor: "bg-container",
+        textColor: "text-text_label",
     };
 
     return (
-        <div key={key} className="flex flex-row gap-5 justify-between items-center p-4 rounded-2xl hover:bg-container">
-
-            <div className="flex flex-row gap-2 w-[50%] items-center">
-                <img src="/public/profile.png" alt="" width={60} height={60} className="rounded-xl" />
-                <p className="text-lg text-text_primary">{mediaName}</p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-xl bg-page_bg/40 hover:bg-container border border-transparent hover:border-custom_purple/20 transition-colors duration-200">
+            {/* Thumbnail & Name */}
+            <div className="flex items-center gap-3.5 min-w-0 md:w-[45%]">
+                <img
+                    src="/profile.png"
+                    alt={mediaName}
+                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover shrink-0 bg-container"
+                />
+                <p className="text-base sm:text-lg font-medium text-text_primary truncate">
+                    {mediaName}
+                </p>
             </div>
 
-            <div className="flex flex-row gap-2">
-                {
-                    mediaType == "video" ? <Video size={30} color="var(--color-text_label)" /> : <Music size={30} color="var(--color-text_label)" />
-                }
-                <p className="text-lg text-text_label">{mediaType}</p>
-            </div>
+            {/* Metadata Row (stacks cleanly on mobile, inline on desktop) */}
+            <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 sm:gap-6 md:w-[55%]">
+                {/* Media Type */}
+                <div className="flex items-center gap-2 text-text_label">
+                    {mediaType === "video" ? (
+                        <Video size={20} className="shrink-0" />
+                    ) : (
+                        <Music size={20} className="shrink-0" />
+                    )}
+                    <span className="text-sm sm:text-base capitalize">{mediaType}</span>
+                </div>
 
-            <div className={`${colorArray[fileStatus].bgColor} p-2 flex items-center rounded-2xl`}>
-                <p className={`${colorArray[fileStatus].textColor}`}>{fileStatus}</p>
-            </div>
+                {/* Status Badge */}
+                <div className={`${statusStyle.bgColor} px-3 py-1 rounded-full shrink-0`}>
+                    <span className={`${statusStyle.textColor} text-xs sm:text-sm font-semibold tracking-wide`}>
+                        {fileStatus}
+                    </span>
+                </div>
 
-            <div className="text-lg text-text_label">
-                {createdAt}
+                {/* Date */}
+                <div className="text-sm sm:text-base text-text_label whitespace-nowrap">
+                    {createdAt}
+                </div>
             </div>
-        </div>)
+        </div>
+    );
 };
 
 const Dashboard = ({ mediaFilesArray }: any) => {
     return (
-        <>
-            <h1 className="text-2xl text-text_primary">Your Uploaded media</h1>
-            <div className="container flex flex-col overflow-x-auto h-100">
-                {
-                    mediaFilesArray.map((val: any, idx: number) => {
-                        return <DashboardCard key={idx} {...val} />
-                    })
-                }
+        <section className="bg-surface_1 border border-container rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h1 className="text-xl sm:text-2xl font-semibold text-text_primary">
+                    Your Uploaded Media
+                </h1>
+                <span className="text-sm text-text_label bg-container px-3 py-1 rounded-full">
+                    {mediaFilesArray.length} {mediaFilesArray.length === 1 ? "file" : "files"}
+                </span>
             </div>
-        </>
-    )
-}
 
+            <div className="flex flex-col gap-2 max-h-[500px] overflow-y-auto pr-1">
+                {mediaFilesArray.length === 0 ? (
+                    <p className="text-center text-text_label py-10">No media uploaded yet.</p>
+                ) : (
+                    mediaFilesArray.map((val: any, idx: number) => (
+                        <DashboardCard key={val.id ?? idx} {...val} />
+                    ))
+                )}
+            </div>
+        </section>
+    );
+};
 export {
     ProfileCard,
     CountCard,

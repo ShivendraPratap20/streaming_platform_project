@@ -1,8 +1,8 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import Banner from "../components/Banner";
+import Banner from "../components/PageComponent/HomePageComp/Banner";
 import api from "../api/axios";
-import MediaCardContainer from "../components/MediaCardContainer";
+import MediaCarousel from "../components/PageComponent/HomePageComp/MediaCarousel";
 import { useDispatch } from "react-redux";
 import { setHomeMediaData } from "../redux/slice/homeMediaDataSlice";
 
@@ -22,15 +22,15 @@ export default function Home(): React.JSX.Element {
 
 
             <Banner />
-            {isSuccess && <MediaCardContainer
+            {isSuccess && <MediaCarousel
                 title="Trending"
                 mediaCardData={data.trendingMedia} />
             }
-            {isSuccess && <MediaCardContainer
+            {isSuccess && <MediaCarousel
                 title="Movies"
                 mediaCardData={data.movieMedia} />
             }
-            {isSuccess && <MediaCardContainer
+            {isSuccess && <MediaCarousel
                 title="Music"
                 mediaCardData={data.musicMedia} />
             }

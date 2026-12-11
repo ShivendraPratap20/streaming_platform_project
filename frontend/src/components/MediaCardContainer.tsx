@@ -8,7 +8,7 @@ const MediaCardContainer = ({
     title,
     mediaCardData
 }: MediaCardContainerData): React.JSX.Element => {
-    if(!mediaCardData || mediaCardData.length === 0) {
+    if (!mediaCardData || mediaCardData.length === 0) {
         return (
             <section className="w-full flex flex-col gap-3">
                 <h2 className="text-lg sm:text-xl font-semibold text-text_primary">
@@ -23,10 +23,15 @@ const MediaCardContainer = ({
     return (
         <section className="w-full flex flex-col gap-3">
 
-            {/* Section Heading */}
-            <h2 className="text-lg sm:text-xl font-semibold text-text_primary">
-                {title}
-            </h2>
+            <div className="flex items-center gap-2.5 min-w-0">
+                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-custom_blue to-custom_purple shrink-0" />
+                <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight text-text_primary truncate">
+                    {title}
+                </h2>
+                <span className="hidden sm:inline-flex items-center text-xs font-medium text-text_label bg-surface_1 border border-container px-2.5 py-0.5 rounded-full shrink-0">
+                    {mediaCardData.length}
+                </span>
+            </div>
 
             {/* Horizontal Media List */}
             <div

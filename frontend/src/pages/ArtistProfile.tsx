@@ -1,7 +1,7 @@
 import { useLocation } from "react-router";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import api from "../api/axios";
-import MediaCardContainer from "../components/MediaCardContainer";
+import Carsousel from "../components/PageComponent/HomePageComp/MediaCarousel";
 
 interface UserTypes {
     userName: string;
@@ -34,8 +34,8 @@ function ArtistProfile() {
             <>
                 <section className="flex flex-col gap-4 pt-10">
                     <ProfileCard {...data}/>
-                    <MediaCardContainer title="Video" mediaCardData={data?.mediaData.videoData} />
-                    <MediaCardContainer title="Audio" mediaCardData={data?.mediaData.audioData} />
+                    <Carsousel title="Video" mediaCardData={data?.mediaData.videoData} />
+                    <Carsousel title="Audio" mediaCardData={data?.mediaData.audioData} />
                 </section>
             </>
         )
