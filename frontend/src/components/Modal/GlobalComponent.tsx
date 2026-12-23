@@ -3,6 +3,7 @@ import LoginModal from './LoginModal';
 import UploadModal from './UploadModal';
 import PlaylistModal from './PlaylistModal';
 import UpdateModal from './UpdateModal';
+import MediaDetailsModal from './MediaDetailsModal';
 
 const GlobalModal = ({ modalState, onClose, modalData }: { modalState: ModalStateProps | null; onClose: () => void, modalData: any }) => {
 
@@ -16,6 +17,8 @@ const GlobalModal = ({ modalState, onClose, modalData }: { modalState: ModalStat
             return <PlaylistModal isOpen={true} onClose={onClose} data={modalData}/>
         case 'update':
             return <UpdateModal isOpen={true} onClose={onClose} data={modalData}/>
+        case 'mediaDetails':
+            return <MediaDetailsModal isOpen={true} onClose={onClose} media={modalData}/>
         default:
             return null;
     }

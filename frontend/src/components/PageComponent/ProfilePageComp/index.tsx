@@ -5,8 +5,11 @@ import MediaCardContainer from "../../MediaCardContainer";
 import api from "../../../api/axios";
 import { type User, type MediaDataType } from "../../../utils/interfaces";
 import { CountCard, Dashboard } from "../ProfilePageComp";
-import { Play, Upload } from "lucide-react";
+import { Upload, AudioWaveform, ListVideo, ListMusic } from "lucide-react";
 import PlaylistCardContainer from "../../PlaylistCardContainer";
+
+
+
 
 const MySpace = (): React.JSX.Element => {
     const { isLoading: favIsLoading, isError: favIsError, data: favData }: UseQueryResult = useQuery({
@@ -61,11 +64,10 @@ const MyDashboard = (): React.JSX.Element | undefined => {
             <div className="min-h-screen bg-page_bg text-text_primary p-4 sm:p-6 lg:p-8 pb-24">
                 <div className="max-w-7xl mx-auto space-y-8">
                     {/* Responsive Grid for Count Cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <CountCard title="Total Media" number={data[0].totalMediaCount} icon={Play} />
-                        <CountCard title="Video" number={data[0].videoMedia.count} icon={Play} />
-                        <CountCard title="Audio" number={data[0].audioMedia.count} icon={Play} />
-                        <CountCard title="Total Views" number={12} icon={Play} />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <CountCard title="Total Media" number={data[0].totalMediaCount} icon={AudioWaveform} />
+                        <CountCard title="Video" number={data[0].videoMedia.count} icon={ListVideo} />
+                        <CountCard title="Audio" number={data[0].audioMedia.count} icon={ListMusic} />
                     </div>
 
                     <Dashboard

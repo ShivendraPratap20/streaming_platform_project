@@ -1,55 +1,80 @@
-import { Pencil } from "lucide-react";
-import { type LucideIcon, Video, Music, } from "lucide-react";
+import { type LucideIcon, Video, Music, Pencil } from "lucide-react";
 import type { User } from "../../utils/interfaces";
 import { useModalContext } from "../../context/ModalContext";
 import ProfilePicture from "../ProfilePicture";
 
 const ProfileCard = (props: User): React.JSX.Element => {
-    const { openModal, setModalData }: { openModal: (param: string) => void } = useModalContext();
+    const { openModal, setModalData }: {
+        openModal: (param: string) => void;
+        setModalData: (data: User) => void;
+    } = useModalContext();
 
     return (
-        <div className="profile_container_background rounded-2xl relative overflow-hidden">
+        <section className="relative rounded-2xl overflow-hidden bg-surface_1 border border-container shadow-lg shadow-black/30">
+
             <div
-                className="absolute inset-0 bg-cover bg-center"
+                className="absolute inset-0 bg-cover bg-center scale-105 opacity-45"
                 style={{
-                    backgroundImage: "url('/thumbnail.png')"
+                    backgroundImage: "url('/thumbnail.png')",
                 }}
             />
-            <div className="profile_container_surface flex flex-col gap-4 md:flex-row justify-between items-center p-4 relative z-10 bg-gradient-to-r from-black/80 via-black/40 to-transparent">
-                <div className="profile flex flex-row items-start gap-4 md:w-1/2">
-                    <ProfilePicture
-                        userName={props.userName}
-                        imageSrc={props.profilePicture}
-                        onImageChange={() => { }}
-                    />
-                    <div>
-                        <h1 className="text-text_primary text-4xl">{props.userName || ""}</h1>
-                        <h4 className="text-text_label text-lg">{props.userID || ""}</h4>
-                        <span className="flex flex-row items-center gap-2 text-text_label">
-                            {
-                                props.profileTag?.map((val: string, idx: number) =>
-                                    <p key={`${val}_${idx}`}>{val}</p>
-                                )
-                            }
-                        </span>
-                        <p className="text-text_label">{props.aboutUserInfo || ""}</p>
+
+            <div className="relative z-10 bg-gradient-to-t sm:bg-gradient-to-r from-page_bg via-page_bg/85 to-dark_blue/70 p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-start justify-between gap-5">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 min-w-0 flex-1">
+                        <ProfilePicture
+                            userName={props.userName}
+                            imageSrc={props.profilePicture}
+                            onImageChange={() => { }}
+                        />
+
+                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                        <div className="space-y-0.5 min-w-0">
+                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-text_primary truncate">
+                                {props.userName || "Unnamed User"}
+                            </h1>
+                            {props.userID && (
+                                <p className="text-xs sm:text-sm font-medium text-text_label truncate">
+                                    @{props.userID}
+                                </p>
+                            )}
+                        </div>
+
+                        {props.profileTag && props.profileTag.length > 0 && (
+                            <div className="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-0.5">
+                                {props.profileTag.map((tag: string, idx: number) => (
+                                    <span
+                                        key={`${tag}_${idx}`}
+                                        className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-dark_blue/90 text-custom_blue border border-custom_blue/30"
+                                    >
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+
+                        {props.aboutUserInfo && (
+                            <p className="text-xs sm:text-sm lg:text-base text-text_label leading-relaxed max-w-2xl pt-1">
+                                {props.aboutUserInfo}
+                            </p>
+                        )}
                     </div>
                 </div>
-                <div className="profile_button">
+
+                <div className="flex justify-center sm:justify-end shrink-0 self-center md:self-start">
                     <button
                         type="button"
-                        className="flex flex-row gap-2 justify-center items-center p-3 sm:text-base md:text-lg text-text_label bg-container rounded-xl"
                         onClick={() => {
-                            setModalData(props)
-                            openModal('update')
+                            setModalData(props);
+                            openModal("update");
                         }}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-container/90 hover:bg-dark_blue text-text_primary hover:text-custom_blue border border-custom_purple/25 hover:border-custom_blue/50 text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer shadow-sm"
                     >
-                        <Pencil size={25} color="var(--color-text_label)" />
-                        Edit
+                        <Pencil size={16} className="shrink-0" />
+                        <span>Edit Profile</span>
                     </button>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 
@@ -69,7 +94,15 @@ const CountCard = ({ icon: Icon, title, number, }: {
     );
 };
 
-const DashboardCard = ({ mediaName, mediaType, fileStatus, createdAt }: any) => {
+const DashboardCard = (props: any) => {
+    const { mediaName, mediaType, fileStatus, createdAt } = props;
+
+
+    const { openModal, setModalData }: {
+        openModal: (param: string) => void;
+        setModalData: (data: any) => void;
+    } = useModalContext();
+
     const colorArray: Record<string, { bgColor: string; textColor: string }> = {
         UPLOADING: {
             bgColor: "bg-uploading-bg",
@@ -103,7 +136,12 @@ const DashboardCard = ({ mediaName, mediaType, fileStatus, createdAt }: any) => 
     };
 
     return (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-xl bg-page_bg/40 hover:bg-container border border-transparent hover:border-custom_purple/20 transition-colors duration-200">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-xl bg-page_bg/40 hover:bg-container border border-transparent hover:border-custom_purple/20 transition-colors duration-200"
+            onClick={() => {
+                setModalData(props);
+                openModal("mediaDetails");
+            }}
+        >
             {/* Thumbnail & Name */}
             <div className="flex items-center gap-3.5 min-w-0 md:w-[45%]">
                 <img

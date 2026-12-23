@@ -5,7 +5,7 @@ import authMiddleware from "../middleware/auth.middleware.js";
 
 const mediaRouter = express.Router();
 
-mediaRouter.post("/upload", authMiddleware, upload.single("media"), mediaUploading);
+mediaRouter.post("/upload", authMiddleware, upload.fields([{ name: "media", maxCount: 1 }, { name: "thumbnail", maxCount: 1 }]), mediaUploading);
 mediaRouter.get("/:id/stream", mediaStreaming);
 mediaRouter.get("/", authMiddleware, getAllMedia);
 mediaRouter.get("/myMedia/:id", authMiddleware, getMediaById);

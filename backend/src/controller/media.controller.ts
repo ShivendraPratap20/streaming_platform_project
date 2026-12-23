@@ -19,7 +19,11 @@ const mediaUploading = async (req: Request, res: Response) => {
     if (!result.success)
         throw new AppError('Invalid media meta data', 400, true, result.error.flatten());
 
-    if (!req.file || (mediaType !== "video" && mediaType !== "audio")) {
+
+    let mediaFile = req.files?.media?.[0];
+    let thumbnailFile = req.files?.thumbnail?.[0];
+
+    if (!mediaFile || (mediaType !== "video" && mediaType !== "audio")) {
         throw new AppError("Please upload an audio or video file.", 400);
     }
 
@@ -27,17 +31,17 @@ const mediaUploading = async (req: Request, res: Response) => {
         throw new AppError("Invalid artist ObjectId", 400);
     }
 
-    mediaType = req.file.mimetype.slice(0, req.file.mimetype.indexOf("/"));
+    mediaType = mediaFile.mimetype.slice(0, mediaFile.mimetype.indexOf("/"));
 
     const cloudUploadResult = await cloudinary.uploader.upload(
-        req.file.path,
+        mediaFile.path,
         {
             resource_type: 'video',
             folder: `streaming-app/media/${mediaType}`,
         }
     );
 
-    const { originalname, size, mimetype } = req.file;
+    const { originalname, size, mimetype } = mediaFile;
     const { format, duration, public_id, url } = cloudUploadResult;
 
     const mediaModelResult = new mediaModel({

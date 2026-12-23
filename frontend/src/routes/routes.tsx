@@ -1,7 +1,7 @@
 import { createBrowserRouter, } from 'react-router';
 import MainLayout from './MainLayout';
 import Home from '../pages/Home';
-import VideoPlayerPage from '../pages/VideoPlayer';
+import PlayerPage from '../pages/Player';
 import { MoviesTab, MusicTab, UploadsTab, FavoritesTab } from '../components/PageComponent/HomePageComp';
 import ProtectedRoute from './ProtectedRoute';
 import ProfilePage from '../pages/Profile';
@@ -38,7 +38,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/player/:id",
-        element: <VideoPlayerPage />,
+        element: <PlayerPage />,
       },
       {
         path: "/profile",

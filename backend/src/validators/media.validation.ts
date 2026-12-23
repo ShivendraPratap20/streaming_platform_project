@@ -25,7 +25,6 @@ const mediaUploadingSchema = z.object({
     aboutMediaInfo: z
     .string()
     .trim()
-    .min(90, 'Media description should not be minimum 90 words')
     .max(200, 'Media description should not be greater than 200 words'),
     
 

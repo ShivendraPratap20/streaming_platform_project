@@ -1,14 +1,34 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Upload, X, FileVideo, FileAudio, WifiOff, CheckCircle2, AlertCircle } from "lucide-react";
+import { Upload, X, FileVideo, FileAudio, WifiOff, CheckCircle2, AlertCircle, ImagePlus } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import api from "../../api/axios";
 import { fileSizeFormat } from "../../utils";
+
+const MAX_THUMBNAIL_SIZE = 5 * 1024 * 1024;
 
 const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [progress, setProgress] = useState<number>(0);
     const abortControllerRef = useRef<AbortController | null>(null);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+    const [thumbnail, setThumbnail] = useState<File | null>(null);
+    const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+    const [thumbnailError, setThumbnailError] = useState("");
+
+    const [about, setAbout] = useState("");
+    const [aboutTouched, setAboutTouched] = useState(false);
+    const isAboutEmpty = !about.trim();
+
+    useEffect(() => {
+        if (!thumbnail) {
+            setThumbnailPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(thumbnail);
+        setThumbnailPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [thumbnail]);
 
     useEffect(() => {
         const handleOnline = () => setIsOnline(true);
@@ -24,13 +44,18 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     }, []);
 
     const { mutate, isPending, isSuccess, isError, error } = useMutation({
-        mutationFn: async (uploadOptions: { file: File; signal: AbortSignal }) => {
+        mutationFn: async (uploadOptions: { file: File; thumbnail: File | null; about: string; signal: AbortSignal }) => {
             const formData = new FormData();
             formData.append("media", uploadOptions.file);
             formData.append(
                 "mediaType",
                 uploadOptions.file.type.startsWith("audio") ? "audio" : "video"
             );
+
+            formData.append("aboutMediaInfo", uploadOptions.about);
+            if (uploadOptions.thumbnail) {
+                formData.append("thumbnail", uploadOptions.thumbnail);
+            }
 
             const response = await api.post("/media/upload", formData, {
                 onUploadProgress: (progressEvent) => {
@@ -69,12 +94,34 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
         setSelectedFile(renamedFile);
     };
 
+    const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const image = e.target.files?.[0];
+        e.target.value = "";
+        if (!image) return;
+
+        if (!image.type.startsWith("image/")) {
+            setThumbnailError("Choose an image file.");
+            return;
+        }
+        if (image.size > MAX_THUMBNAIL_SIZE) {
+            setThumbnailError("Image must be 5 MB or smaller.");
+            return;
+        }
+        setThumbnailError("");
+        setThumbnail(image);
+    };
+
+    const removeThumbnail = () => {
+        setThumbnail(null);
+        setThumbnailError("");
+    };
+
     const handleUpload = () => {
-        if (!selectedFile) return;
+        if (!selectedFile || isAboutEmpty) return;
 
         const controller = new AbortController();
         abortControllerRef.current = controller;
-        mutate({ file: selectedFile, signal: controller.signal });
+        mutate({ file: selectedFile, thumbnail, about: about.trim(), signal: controller.signal });
     };
 
     const handleCancel = () => {
@@ -89,7 +136,7 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             onClick={onClose}
         >
             <div
-                className="w-full max-w-lg bg-surface_1 border border-container rounded-2xl shadow-2xl overflow-hidden text-text_primary"
+                className="w-full max-w-lg bg-surface_1 border border-container rounded-2xl shadow-2xl max-h-full overflow-y-auto text-text_primary"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}
@@ -136,6 +183,86 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                                 />
                             </div>
 
+                            {/* About Media Info */}
+                            <div className="space-y-1.5">
+                                <label
+                                    htmlFor="aboutMedia"
+                                    className="block text-xs sm:text-sm font-medium text-text_label"
+                                >
+                                    About media info <span className="text-error" aria-hidden="true">*</span>
+                                </label>
+                                <textarea
+                                    id="aboutMedia"
+                                    rows={3}
+                                    maxLength={200}
+                                    required
+                                    value={about}
+                                    onChange={(e) => setAbout(e.target.value)}
+                                    onBlur={() => setAboutTouched(true)}
+                                    disabled={isPending}
+                                    placeholder="Tell viewers what this media is about"
+                                    aria-invalid={aboutTouched && isAboutEmpty}
+                                    className={`w-full resize-none px-3.5 py-2.5 rounded-lg bg-container border focus:outline-none text-sm sm:text-base text-text_primary transition-colors ${aboutTouched && isAboutEmpty
+                                            ? "border-error"
+                                            : "border-custom_purple/20 focus:border-custom_blue"
+                                        }`}
+                                />
+                                <div className="flex justify-between gap-3 text-xs">
+                                    <span className="text-error">
+                                        {aboutTouched && isAboutEmpty ? "Add some info about your media." : ""}
+                                    </span>
+                                    <span className="text-text_label">{about.length}/200</span>
+                                </div>
+                            </div>
+
+                            {/* Thumbnail Picker */}
+                            <div className="space-y-1.5">
+                                <p className="text-xs sm:text-sm font-medium text-text_label">
+                                    Thumbnail (optional)
+                                </p>
+                                <label
+                                    className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-container bg-surface_1 transition-colors focus-within:border-custom_blue ${isPending ? "opacity-60 cursor-not-allowed" : "hover:border-custom_blue/60 cursor-pointer"
+                                        }`}
+                                >
+                                    {thumbnailPreview ? (
+                                        <img
+                                            src={thumbnailPreview}
+                                            alt="Thumbnail preview"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <span className="flex flex-col items-center gap-2 p-3 text-center text-xs sm:text-sm text-text_label">
+                                            <ImagePlus size={24} className="text-custom_blue" />
+                                            Add a thumbnail image (16:9, up to 5 MB)
+                                        </span>
+                                    )}
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={handleThumbnailChange}
+                                        disabled={isPending}
+                                        className="sr-only"
+                                    />
+                                </label>
+                                {thumbnail && !isPending && (
+                                    <div className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                                        <span className="truncate text-text_label">{thumbnail.name}</span>
+                                        <button
+                                            type="button"
+                                            onClick={removeThumbnail}
+                                            className="shrink-0 text-error hover:underline cursor-pointer"
+                                        >
+                                            Remove thumbnail
+                                        </button>
+                                    </div>
+                                )}
+                                {thumbnailError && (
+                                    <p role="alert" className="text-xs sm:text-sm text-error">
+                                        {thumbnailError}
+                                    </p>
+                                )}
+                            </div>
+
                             {/* File Metadata */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 <div className="bg-surface_1 border border-container rounded-lg p-3">
@@ -160,7 +287,12 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             {!isPending && (
                                 <button
                                     type="button"
-                                    onClick={() => setSelectedFile(null)}
+                                    onClick={() => {
+                                        setSelectedFile(null);
+                                        removeThumbnail();
+                                        setAbout("");
+                                        setAboutTouched(false);
+                                    }}
                                     className="text-xs sm:text-sm text-custom_blue hover:underline cursor-pointer"
                                 >
                                     Choose a different file
@@ -189,7 +321,6 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                         </label>
                     )}
 
-                    {/* Progress & Action */}
                     {isPending ? (
                         <div className="space-y-3">
                             <div className="flex justify-between text-xs sm:text-sm text-text_label">
@@ -214,8 +345,8 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                         <button
                             type="button"
                             onClick={handleUpload}
-                            disabled={!selectedFile || !isOnline}
-                            className={`w-full py-3 px-4 rounded-xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-semibold transition-all ${selectedFile && isOnline
+                            disabled={!selectedFile || isAboutEmpty || !isOnline}
+                            className={`w-full py-3 px-4 rounded-xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-semibold transition-all ${selectedFile && !isAboutEmpty && isOnline
                                     ? "bg-custom_purple hover:bg-gradient_2 text-text_primary shadow-lg shadow-custom_purple/20 cursor-pointer"
                                     : "bg-container text-text_label/50 cursor-not-allowed"
                                 }`}
