@@ -3,6 +3,7 @@ import { Upload, X, FileVideo, FileAudio, WifiOff, CheckCircle2, AlertCircle, Im
 import { useMutation } from "@tanstack/react-query";
 import api from "../../api/axios";
 import { fileSizeFormat } from "../../utils";
+import { useMediaUploadContext, type UploadContextType } from "../../context/MediaUploadContext";
 
 const MAX_THUMBNAIL_SIZE = 5 * 1024 * 1024;
 
@@ -19,6 +20,8 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     const [about, setAbout] = useState("");
     const [aboutTouched, setAboutTouched] = useState(false);
     const isAboutEmpty = !about.trim();
+
+    const { uploads, startUpload }: UploadContextType = useMediaUploadContext();
 
     useEffect(() => {
         if (!thumbnail) {
@@ -44,31 +47,13 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     }, []);
 
     const { mutate, isPending, isSuccess, isError, error } = useMutation({
-        mutationFn: async (uploadOptions: { file: File; thumbnail: File | null; about: string; signal: AbortSignal }) => {
-            const formData = new FormData();
-            formData.append("media", uploadOptions.file);
-            formData.append(
-                "mediaType",
-                uploadOptions.file.type.startsWith("audio") ? "audio" : "video"
-            );
-
-            formData.append("aboutMediaInfo", uploadOptions.about);
-            if (uploadOptions.thumbnail) {
-                formData.append("thumbnail", uploadOptions.thumbnail);
-            }
-
-            const response = await api.post("/media/upload", formData, {
-                onUploadProgress: (progressEvent) => {
-                    if (progressEvent.total) {
-                        const percentage = Math.round(
-                            (progressEvent.loaded * 100) / progressEvent.total
-                        );
-                        setProgress(percentage);
-                    }
-                },
-                signal: uploadOptions.signal,
-            });
-            return response;
+        mutationFn: async (uploadOptions: {
+            file: File;
+            thumbnail?: File | null;
+            about: string,
+            signal: AbortSignal,
+        }) => {
+            return await startUpload(uploadOptions);
         },
         onSuccess: (data) => {
             console.log("Upload successful:", data);
@@ -121,7 +106,12 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
 
         const controller = new AbortController();
         abortControllerRef.current = controller;
-        mutate({ file: selectedFile, thumbnail, about: about.trim(), signal: controller.signal });
+        mutate({
+            file: selectedFile,
+            thumbnail: thumbnail || null,
+            about: about.trim(),
+            signal: controller.signal,
+        });
     };
 
     const handleCancel = () => {
@@ -203,8 +193,8 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                                     placeholder="Tell viewers what this media is about"
                                     aria-invalid={aboutTouched && isAboutEmpty}
                                     className={`w-full resize-none px-3.5 py-2.5 rounded-lg bg-container border focus:outline-none text-sm sm:text-base text-text_primary transition-colors ${aboutTouched && isAboutEmpty
-                                            ? "border-error"
-                                            : "border-custom_purple/20 focus:border-custom_blue"
+                                        ? "border-error"
+                                        : "border-custom_purple/20 focus:border-custom_blue"
                                         }`}
                                 />
                                 <div className="flex justify-between gap-3 text-xs">
@@ -325,12 +315,12 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                         <div className="space-y-3">
                             <div className="flex justify-between text-xs sm:text-sm text-text_label">
                                 <span>Uploading...</span>
-                                <span className="font-medium text-text_primary">{progress}%</span>
+                                <span className="font-medium text-text_primary">{uploads[0].progress}%</span>
                             </div>
                             <div className="w-full h-3 bg-container rounded-full overflow-hidden">
                                 <div
                                     className="h-full bg-uploading-bg rounded-full transition-all duration-200"
-                                    style={{ width: `${progress}%` }}
+                                    style={{ width: `${uploads[0].progress}%` }}
                                 />
                             </div>
                             <button
@@ -347,8 +337,8 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             onClick={handleUpload}
                             disabled={!selectedFile || isAboutEmpty || !isOnline}
                             className={`w-full py-3 px-4 rounded-xl flex items-center justify-center gap-2.5 text-sm sm:text-base font-semibold transition-all ${selectedFile && !isAboutEmpty && isOnline
-                                    ? "bg-custom_purple hover:bg-gradient_2 text-text_primary shadow-lg shadow-custom_purple/20 cursor-pointer"
-                                    : "bg-container text-text_label/50 cursor-not-allowed"
+                                ? "bg-custom_purple hover:bg-gradient_2 text-text_primary shadow-lg shadow-custom_purple/20 cursor-pointer"
+                                : "bg-container text-text_label/50 cursor-not-allowed"
                                 }`}
                         >
                             <Upload size={20} />

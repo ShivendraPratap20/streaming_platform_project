@@ -101,6 +101,7 @@ const mediaSchema = new mongoose.Schema(
     ],
     hlsURL: { type: String },
     playCount: { type: Number },
+    thumbnailURL: { type: String },
   },
   {
     timestamps: true,

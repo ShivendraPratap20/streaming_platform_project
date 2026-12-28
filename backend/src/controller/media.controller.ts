@@ -23,6 +23,8 @@ const mediaUploading = async (req: Request, res: Response) => {
     let mediaFile = req.files?.media?.[0];
     let thumbnailFile = req.files?.thumbnail?.[0];
 
+    console.log("Thumbnail File:", thumbnailFile);
+
     if (!mediaFile || (mediaType !== "video" && mediaType !== "audio")) {
         throw new AppError("Please upload an audio or video file.", 400);
     }
@@ -40,6 +42,18 @@ const mediaUploading = async (req: Request, res: Response) => {
             folder: `streaming-app/media/${mediaType}`,
         }
     );
+
+    let thumbnailUploadResult = null;
+
+    if (mediaType === "video" && thumbnailFile) {
+        thumbnailUploadResult = await cloudinary.uploader.upload(
+            thumbnailFile.path,
+            {
+                resource_type: "image",
+                folder: "streaming-app/media/thumbnails",
+            }
+        );
+    }
 
     const { originalname, size, mimetype } = mediaFile;
     const { format, duration, public_id, url } = cloudUploadResult;
@@ -60,6 +74,7 @@ const mediaUploading = async (req: Request, res: Response) => {
         },
         publicID: public_id,
         cloudURL: url,
+        thumbnailURL: thumbnailUploadResult ? thumbnailUploadResult.secure_url : null,
         fileStatus: "UPLOADED",
     });
     await mediaModelResult.save();
