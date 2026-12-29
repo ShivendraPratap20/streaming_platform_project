@@ -1,71 +1,37 @@
 import React from "react";
 import { VideoIcon } from "lucide-react";
 import { useModalContext } from "../context/ModalContext";
-
-export type UploadStatus = "uploading" | "uploaded" | "failed";
-
-export interface UploadItem {
-    id: string;
-    fileName: string;
-    thumbnailUrl?: string;
-    fileSize: string; 
-    progress: number;
-    status?: UploadStatus;
-}
+import type { Upload } from "../context/MediaUploadContext";
+import { statusConfig } from "../utils";
+import { fileSizeFormat } from "../utils";
 
 export interface UploadStatusCardProps {
-    items: UploadItem[];
-    maxVisibleItems?: number;
+    items: Upload[];
 }
 
-const statusConfig: Record<UploadStatus, { label: string; badgeClass: string; barClass: string }> = {
-    uploading: {
-        label: "Uploading",
-        badgeClass: "bg-uploading-bg/20 text-uploading-bg",
-        barClass: "bg-gradient-to-r from-custom_blue to-custom_purple",
-    },
-    uploaded: {
-        label: "Uploaded",
-        badgeClass: "bg-uploaded-bg/20 text-uploaded-bg",
-        barClass: "bg-uploaded-bg",
-    },
-    failed: {
-        label: "Failed",
-        badgeClass: "bg-failed-bg/20 text-failed-text",
-        barClass: "bg-failed-bg",
-    },
-};
-
-const UploadItemRow = ({ item }: { item: UploadItem }): React.JSX.Element => {
+const UploadItemRow = ({ item }: { item: Upload }): React.JSX.Element => {
     const clampedProgress = Math.min(100, Math.max(0, Math.round(item.progress)));
-    const { label, badgeClass, barClass } = statusConfig[item.status ?? "uploading"];
+    const { label, badgeClass, barClass } = statusConfig[item.status ?? "UPLOADING"];
+    const fileSize = fileSizeFormat(item.file.size);
 
     return (
         <div className="bg-surface_1/80 border border-dark_blue/80 rounded-lg p-2 flex flex-col gap-1.5 w-full shrink-0">
             {/* Top Row: Thumbnail + File Details */}
             <div className="flex items-center gap-2 min-w-0">
                 <div className="relative w-8 h-8 rounded-md overflow-hidden shrink-0 bg-page_bg border border-dark_blue flex items-center justify-center">
-                    {item.thumbnailUrl ? (
-                        <img
-                            src={item.thumbnailUrl}
-                            alt={item.fileName}
-                            className="w-full h-full object-cover"
-                        />
-                    ) : (
-                        <VideoIcon className="w-4 h-4 text-text_label" />
-                    )}
+                    <VideoIcon className="w-4 h-4 text-text_label" />
                 </div>
 
                 <div className="flex flex-col min-w-0 flex-1">
                     <p
                         className="text-xs font-medium text-text_primary truncate"
-                        title={item.fileName}
+                        title={item.file.name}
                     >
-                        {item.fileName}
+                        {item.file.name}
                     </p>
                     <div className="flex items-center justify-between gap-1 mt-0.5">
                         <span className="text-[10px] text-text_label truncate">
-                            {item.fileSize}
+                            {`${fileSize.value} ${fileSize.unit}`}
                         </span>
                         <span
                             className={`text-[10px] font-medium px-1.5 py-0.2 rounded-full shrink-0 ${badgeClass}`}
@@ -93,16 +59,17 @@ const UploadItemRow = ({ item }: { item: UploadItem }): React.JSX.Element => {
 };
 
 const UploadStatusCard = ({
-    items,
-    maxVisibleItems = 3,
+    items
 }: UploadStatusCardProps): React.JSX.Element | null => {
 
     if (items.length === 0) return null;
 
-    const { openModal }: { openModal: (param:string) => void} = useModalContext();
+    const { openModal, setModalData }: { openModal: (param: string) => void; setModalData: (data: any) => void } = useModalContext();
+    
+    const maxVisibleItems: number = 2;
 
     const activeCount = items.filter(
-        (item) => item.status === "uploading"
+        (item) => item.status === "UPLOADING"
     ).length;
 
     return (
@@ -116,19 +83,29 @@ const UploadStatusCard = ({
                     </span>
                 </div>
 
-                
+
             </div>
 
             <div
                 className="flex flex-col gap-2 max-h-60"
             >
-                {items.map((item) => (
-                <UploadItemRow key={item.id} item={item} />
+                {(items.slice(0, 2)).map((item) => (
+                    <UploadItemRow key={item.id} item={item} />
                 ))}
             </div>
-            <p
-            className="text-text_label cursor-pointer"
-            onClick={() => openModal('uploadingDetailsModal')}>2 more active file</p>
+            {
+                items.length > maxVisibleItems && (
+                    <button
+                        className="text-[11px] font-semibold text-custom_blue hover:text-custom_purple transition-colors duration-200 ease-in-out self-start mt-1"
+                        onClick={() => {
+                            setModalData(items);
+                            openModal("uploadingDetailsModal");
+                        }}
+                    >
+                        View All
+                    </button>
+                )
+            }
         </div>
     );
 };

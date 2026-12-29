@@ -1,6 +1,6 @@
 import { type TabButtons, type TimeRange } from "./interfaces";
 import { Home, Clapperboard, ListMusicIcon, FolderUp, HeartPlus } from "lucide-react";
-
+import { type UploadStatus } from "../context/MediaUploadContext";
 
 const tabButtonArray: TabButtons[] = [
     { buttonName: "Home", buttonIcon: Home, path: "/" },
@@ -76,10 +76,29 @@ const fileSizeFormat = (bytes: number): FormattedFileSize => {
     return { value: bytes, unit: "B" };
 };
 
+const statusConfig: Record<UploadStatus, { label: string; badgeClass: string; barClass: string }> = {
+    UPLOADING: {
+        label: "Uploading",
+        badgeClass: "bg-uploading-bg/20 text-uploading-bg",
+        barClass: "bg-gradient-to-r from-custom_blue to-custom_purple",
+    },
+    COMPLETED: {
+        label: "Uploaded",
+        badgeClass: "bg-uploaded-bg/20 text-uploaded-bg",
+        barClass: "bg-uploaded-bg",
+    },
+    FAILED: {
+        label: "Failed",
+        badgeClass: "bg-failed-bg/20 text-failed-text",
+        barClass: "bg-failed-bg",
+    },
+};
+
 export {
     tabButtonArray,
     mediaDurationFormat,
     formatTime,
     updateBufferedRanges,
-    fileSizeFormat
+    fileSizeFormat,
+    statusConfig,
 }

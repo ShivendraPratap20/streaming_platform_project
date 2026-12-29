@@ -21,7 +21,7 @@ const GlobalModal = ({ modalState, onClose, modalData }: { modalState: ModalStat
         case 'mediaDetails':
             return <MediaDetailsModal isOpen={true} onClose={onClose} media={modalData}/>
         case 'uploadingDetailsModal':
-            return <UploadingDetailsModal isOpen={true} onClose={onClose}/>
+            return <UploadingDetailsModal isOpen={true} onClose={onClose} items={modalData}/>
         default:
             return null;
     }

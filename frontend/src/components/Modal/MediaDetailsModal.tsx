@@ -13,7 +13,8 @@ import {
     Film,
 } from "lucide-react";
 import { fileSizeFormat, mediaDurationFormat } from "../../utils";
-
+import { useMutation } from "@tanstack/react-query";
+import api from "../../api/axios";
 export interface MediaOwnerDetails {
     _id: string;
     mediaName: string;
@@ -74,8 +75,19 @@ const MediaDetailsModal = ({
     isOpen,
     onClose,
     media,
-    onDelete,
 }: MediaDetailsModalProps): React.JSX.Element | null => {
+
+
+    const { isPending, isError, error, mutate } = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.delete(`/media/${id}`);
+            return response;
+        },
+        onSuccess: () => {
+            onClose();
+        }
+    });
+
     useEffect(() => {
         if (!isOpen) return;
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -106,10 +118,10 @@ const MediaDetailsModal = ({
 
     const formattedDate = media.createdAt
         ? new Date(media.createdAt).toLocaleDateString(undefined, {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-          })
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+        })
         : "—";
 
     const formatLabel =
@@ -162,11 +174,10 @@ const MediaDetailsModal = ({
                             <div className="space-y-1.5 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span
-                                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full capitalize ${
-                                            isVideo
-                                                ? "bg-surface_1 text-custom_blue border border-custom_blue/30"
-                                                : "bg-surface_2 text-custom_pink border border-custom_pink/30"
-                                        }`}
+                                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full capitalize ${isVideo
+                                            ? "bg-surface_1 text-custom_blue border border-custom_blue/30"
+                                            : "bg-surface_2 text-custom_pink border border-custom_pink/30"
+                                            }`}
                                     >
                                         {isVideo ? <Video size={13} /> : <Music size={13} />}
                                         {media.mediaType}
@@ -271,12 +282,19 @@ const MediaDetailsModal = ({
                 {/* Footer with Delete Button (UI only) */}
                 <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 px-4 py-3.5 sm:px-6 border-t border-container bg-page_bg/40 shrink-0">
                     <button
+                        disabled={isPending}
                         type="button"
-                        onClick={() => onDelete?.(media)}
+                        onClick={() => mutate(media._id)}
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-error/15 hover:bg-error/25 text-error border border-error/35 text-sm font-semibold transition-colors cursor-pointer"
                     >
                         <Trash2 size={16} />
-                        <span>Delete Media</span>
+                        {
+                            isPending ? (
+                                <span>Deleting Media</span>
+                            ) : (
+                                <span>Delete Media</span>
+                            )
+                        }
                     </button>
 
                     <button

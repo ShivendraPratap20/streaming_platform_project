@@ -1,21 +1,12 @@
 import { useState } from 'react';
 import uploadMedia from '../services/mediaUpload.service';
-import { MediaUploadContext } from '../context/MediaUploadContext';
+import { type Upload, type UploadFileParams, MediaUploadContext } from '../context/MediaUploadContext';
 
-interface Upload {
-    id: string;
-    file: File;
-    thumbnail?: File | null;
-    about: string;
-    progress: number;
-    signal: AbortSignal;
-    status: 'UPLOADING' | 'COMPLETED' | 'FAILED';
-};
 
 const MediaUploadProvider = ({ children }: { children: React.ReactNode }) => {
     const [uploads, setUploads] = useState<Upload[]>([]);
 
-    const startUpload = async (data: { file: File; thumbnail?: File | null; about: string, signal: AbortSignal }) => {
+    const startUpload = async (data: UploadFileParams) => {
         const newUpload: Upload = {
             id: crypto.randomUUID(),
             file: data.file,

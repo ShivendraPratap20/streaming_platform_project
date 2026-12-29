@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Upload, X, FileVideo, FileAudio, WifiOff, CheckCircle2, AlertCircle, ImagePlus } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import api from "../../api/axios";
 import { fileSizeFormat } from "../../utils";
 import { useMediaUploadContext, type UploadContextType } from "../../context/MediaUploadContext";
 
@@ -9,7 +8,6 @@ const MAX_THUMBNAIL_SIZE = 5 * 1024 * 1024;
 
 const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [progress, setProgress] = useState<number>(0);
     const abortControllerRef = useRef<AbortController | null>(null);
     const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -69,7 +67,6 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
         const file = e.target.files?.[0];
         if (file) {
             setSelectedFile(file);
-            setProgress(0);
         }
     };
 
@@ -117,7 +114,6 @@ const UploadModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     const handleCancel = () => {
         abortControllerRef.current?.abort();
         abortControllerRef.current = null;
-        setProgress(0);
     };
 
     return (

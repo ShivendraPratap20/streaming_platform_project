@@ -45,7 +45,7 @@ const mediaUploading = async (req: Request, res: Response) => {
 
     let thumbnailUploadResult = null;
 
-    if (mediaType === "video" && thumbnailFile) {
+    if (mediaType === "video" && mediaType == "audio" && thumbnailFile) {
         thumbnailUploadResult = await cloudinary.uploader.upload(
             thumbnailFile.path,
             {
@@ -76,6 +76,7 @@ const mediaUploading = async (req: Request, res: Response) => {
         cloudURL: url,
         thumbnailURL: thumbnailUploadResult ? thumbnailUploadResult.secure_url : null,
         fileStatus: "UPLOADED",
+        aboutMediaInfo: aboutMediaInfo || "",
     });
     await mediaModelResult.save();
 
@@ -251,7 +252,7 @@ const deleteMediaFile = async (req: Request, res: Response) => {
     )
 
     if (!deleteFileData)
-        throw new AppError('No file found to update', 404);
+        throw new AppError('No file found to Delete', 404);
 
     res.status(200).json({
         status: true,

@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 
 
+type UploadStatus = 'UPLOADING' | 'COMPLETED' | 'FAILED';
 interface Upload {
     id: string;
     file: File;
@@ -8,17 +9,19 @@ interface Upload {
     about: string;
     progress: number;
     signal: AbortSignal;
-    status: 'UPLOADING' | 'COMPLETED' | 'FAILED';
+    status: UploadStatus;
 };
+
+interface UploadFileParams {
+    file: File;
+    thumbnail?: File | null;
+    about: string;
+    signal: AbortSignal;
+}
 
 type UploadContextType = {
     uploads: Upload[];
-    startUpload: (data: { 
-        file: File; 
-        thumbnail?: File | null; 
-        about: string,
-        signal: AbortSignal, 
-    }) => void;
+    startUpload: (data: UploadFileParams) => void;
 };
 
 const MediaUploadContext = createContext<UploadContextType | null>(null);
@@ -33,4 +36,4 @@ const useMediaUploadContext = () => {
 };
 
 export { MediaUploadContext, useMediaUploadContext };
-export type { Upload, UploadContextType };
+export type { Upload, UploadContextType, UploadFileParams, UploadStatus };
