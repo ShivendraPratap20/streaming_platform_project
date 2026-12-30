@@ -45,7 +45,7 @@ const mediaUploading = async (req: Request, res: Response) => {
 
     let thumbnailUploadResult = null;
 
-    if (mediaType === "video" && mediaType == "audio" && thumbnailFile) {
+    if ((mediaType === "video" || mediaType == "audio") && thumbnailFile) {
         thumbnailUploadResult = await cloudinary.uploader.upload(
             thumbnailFile.path,
             {
@@ -199,7 +199,10 @@ const getMediaById = async (req: Request, res: Response) => {
 
 const modifyMediaFile = async (req: Request, res: Response) => {
     const mediaFileID = req.params.id;
-    const result = await mediaModifyingSchema.safeParseAsync(req.body);
+    const { mediaName, aboutMediaInfo } = req.body;
+    const thumbnailFile = req.file;
+
+    const result = await mediaModifyingSchema.safeParseAsync({ mediaName, aboutMediaInfo });
     const { authenticatedUserData } = req;
 
     if (!result.success)
@@ -208,23 +211,68 @@ const modifyMediaFile = async (req: Request, res: Response) => {
     if (!mediaFileID || !mongoose.isValidObjectId(mediaFileID))
         throw new AppError('File ID missing/invalid', 401);
 
-    const { mediaName, newMediaName } = result.data;
     const { _id: artistObjectID, userName: artistName, userID: artistUserID } = authenticatedUserData;
+
+    const existingMedia = await mediaModel.findOne({
+        _id: mediaFileID,
+        "artist.artistName": artistName,
+        "artist.artistObjectID": artistObjectID,
+        "artist.artistUserID": artistUserID
+    });
+
+    if (!existingMedia)
+        throw new AppError('No file found to update', 404);
+
+    let thumbnailUploadResult = null;
+
+    if (thumbnailFile) {
+        thumbnailUploadResult = await cloudinary.uploader.upload(
+            thumbnailFile.path,
+            {
+                resource_type: "image",
+                folder: "streaming-app/media/thumbnails"
+            }
+        );
+    }
+
+    const updateData: Record<string, any> = {
+        mediaName,
+        aboutMediaInfo
+    };
+
+    if (thumbnailUploadResult) {
+
+        updateData["thumbnailURL"] =
+            thumbnailUploadResult.secure_url;
+
+        updateData["thumbnailURL"] =
+            thumbnailUploadResult.public_id;
+
+    }
 
     const modifyFileData = await mediaModel.findOneAndUpdate({
         _id: mediaFileID,
-        mediaName,
         "artist.artistName": artistName,
         "artist.artistObjectID": artistObjectID,
         "artist.artistUserID": artistUserID,
     },
         {
-            $set: { mediaName: newMediaName }
+            $set: updateData
         },
+        {
+            new: true,
+            runValidators: true
+        }
     );
 
     if (!modifyFileData)
         throw new AppError('No file found to update', 404);
+
+
+    if (thumbnailUploadResult && existingMedia.thumbnailURL) {
+        await cloudinary.uploader.destroy(existingMedia.thumbnailURL, { resource_type: "image" });
+    }
+
 
     res.status(200).json({
         status: true,

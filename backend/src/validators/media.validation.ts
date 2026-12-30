@@ -33,11 +33,13 @@ const mediaUploadingSchema = z.object({
 const mediaModifyingSchema = z.object({
     mediaName: z
     .string()
+    .trim()
     .min(1, 'Media Name required')
     ,
-    newMediaName: z
+    aboutMediaInfo: z
     .string()
-    .min(1, 'New name of media required')
+    .trim()
+    .max(200, 'Media description should not be greater than 200 words'),
 });
 
 export type MediaUploadingSchema = z.infer<typeof mediaUploadingSchema>;

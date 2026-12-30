@@ -9,7 +9,7 @@ mediaRouter.post("/upload", authMiddleware, upload.fields([{ name: "media", maxC
 mediaRouter.get("/:id/stream", mediaStreaming);
 mediaRouter.get("/", authMiddleware, getAllMedia);
 mediaRouter.get("/myMedia/:id", authMiddleware, getMediaById);
-mediaRouter.put("/:id", authMiddleware, modifyMediaFile);
+mediaRouter.put("/:id", authMiddleware, upload.single("thumbnail"), modifyMediaFile);
 mediaRouter.delete("/:id", authMiddleware, deleteMediaFile);
 mediaRouter.get("/trending", getTrendingMedia);
 mediaRouter.get("/homeMedia", getHomePageMedia);
