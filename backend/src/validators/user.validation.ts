@@ -25,6 +25,11 @@ const userSignupSchema = z.object({
     .min(8, 'Password must be at least 8 characters long')
     .max(128, 'Password cannot exceed 128 characters'),
 
+  confirmPassword: z
+    .string()
+    .min(8, 'Confirm Password must be at least 8 characters long')
+    .max(128, 'Confirm Password cannot exceed 128 characters'),
+
   phoneNumber: z
     .string()
     .regex(/^\d{10}$/, 'Phone number must be a 10-digit number')
@@ -37,14 +42,13 @@ const userSignupSchema = z.object({
     .nullable()
     .optional(),
 
-  accountType: z
-    .enum(['USER', 'CREATOR'])
-    .default('USER'),
-
-  authorizationType: z
-    .enum(['EMAIL', 'GOOGLEAUTH'])
-    .default('EMAIL'),
-}).strict();
+}).strict().refine(
+  (data) => data.password === data.confirmPassword,
+  {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  }
+);
 
 const userLoginSchema = z.object({
   userID: z

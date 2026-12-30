@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { X, Play, Music, Zap } from "lucide-react";
-import LoginTab from "./LoginSignUpModal/LoginTab";
-import SignUpTab from "./LoginSignUpModal/SignUpTab";
+import LoginTab from "./LoginTab";
+import SignUpTab from "./SignUpTab";
 
-const LoginModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+const LoginSignUpModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   if (!isOpen) return null;
 
 
@@ -132,7 +132,7 @@ const LoginModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
             showLoginTab ?
               <LoginTab onClose={onClose} setShowLoginTab={setShowLoginTab}/>
               :
-              <SignUpTab />
+              <SignUpTab onClose={onClose}/>
           }
         </div>
       </div>
@@ -141,4 +141,4 @@ const LoginModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
 
 };
 
-export default LoginModal;
+export default LoginSignUpModal;

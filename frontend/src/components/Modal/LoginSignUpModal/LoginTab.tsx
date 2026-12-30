@@ -8,15 +8,11 @@ import api from "../../../api/axios";
 
 const LoginTab = ({ onClose, setShowLoginTab }: { onClose: () => void, setShowLoginTab: (val:boolean) => void }): React.JSX.Element => {
   
-    const handleLogin = useCallback(
-        async (values: SignInFormData) => {
+    const { isPending, isError, error, mutate } = useMutation({
+        mutationFn: async (values: SignInFormData) => {
             const response = await api.post("/user/login", values);
             return response;
         },
-        []
-    );
-    const { isPending, isError, error, mutate } = useMutation({
-        mutationFn: handleLogin,
         onSuccess: (data) => {
             queryClient.setQueryData(["me"], data);
             onClose();
@@ -26,7 +22,9 @@ const LoginTab = ({ onClose, setShowLoginTab }: { onClose: () => void, setShowLo
     const formik = useFormik({
         initialValues: { userID: "", password: "" },
         validationSchema: SignInValidation,
-        onSubmit: mutate,
+        onSubmit: (values: SignInFormData) => {
+            mutate(values);
+        },
     });
     const { values, errors, handleChange, handleBlur, handleSubmit, touched } = formik;
 

@@ -1,5 +1,5 @@
 import type { ModalStateProps } from '../../utils/interfaces';
-import LoginModal from './LoginModal';
+import LoginSignUpModal from './LoginSignUpModal';
 import UploadModal from './UploadModal';
 import PlaylistModal from './PlaylistModal';
 import UpdateModal from './UpdateModal';
@@ -11,7 +11,7 @@ const GlobalModal = ({ modalState, onClose, modalData }: { modalState: ModalStat
 
     switch (modalState?.modalName) {
         case 'login':
-            return <LoginModal isOpen={true} onClose={onClose} />;
+            return <LoginSignUpModal isOpen={true} onClose={onClose} />;
         case 'upload':
             return <UploadModal isOpen={true} onClose={onClose}/>
         case 'playlist':
