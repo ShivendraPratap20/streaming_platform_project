@@ -5,13 +5,14 @@ import api from "../api/axios";
 import MediaCarousel from "../components/PageComponent/HomePageComp/MediaCarousel";
 import { useDispatch } from "react-redux";
 import { setHomeMediaData } from "../redux/slice/homeMediaDataSlice";
+import { type HomeMediaCardData } from "../utils/interfaces";
 
 export default function Home(): React.JSX.Element {
     const dispatch = useDispatch();
     const { isSuccess, data } = useQuery({
         queryKey: ['trendingMediaData'],
         queryFn: async () => {
-            const data = await api.get('/media/homeMedia');
+            const data: HomeMediaCardData = await api.get('/media/homeMedia');
             dispatch(setHomeMediaData(data));
             return data;
         }

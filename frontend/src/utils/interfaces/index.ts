@@ -4,6 +4,27 @@ export type AccountType = "USER" | "CREATOR";
 
 export type AuthorizationType = "EMAIL" | "GOOGLEAUTH";
 
+
+type MediaCardData = {
+  _id: string;
+  mediaName: string;
+  mediaType: "video" | "audio";
+  thumbnailURL?: string;
+  playCount: number;
+  artist: {
+    artistUserID: string;
+  },
+  mediaDetails: {
+    duration: number;
+  },
+};
+
+type HomeMediaCardData = {
+  trendingMedia: MediaCardData[];
+  movieMedia: MediaCardData[];
+  musicMedia: MediaCardData[];
+};
+
 interface TabButtons {
   buttonName: string,
   buttonIcon: LucideIcon,
@@ -46,7 +67,7 @@ interface MediaDataType {
 
 interface MediaCardContainerData {
   title: string,
-  mediaCardData: MediaDataType[],
+  mediaCardData: MediaCardData[],
 }
 
 interface PlaybackControlsProps {
@@ -136,6 +157,8 @@ interface PlaylistCardContainerData {
 }
 
 export {
+  type HomeMediaCardData,
+  type MediaCardData,
   type TabButtons,
   type MediaDataType,
   type MediaCardContainerData,

@@ -74,7 +74,7 @@ const mediaUploading = async (req: Request, res: Response) => {
         },
         publicID: public_id,
         cloudURL: url,
-        thumbnailURL: thumbnailUploadResult ? thumbnailUploadResult.secure_url : null,
+        thumbnailURL: thumbnailUploadResult ? thumbnailUploadResult.url : null,
         fileStatus: "UPLOADED",
         aboutMediaInfo: aboutMediaInfo || "",
     });
@@ -315,11 +315,22 @@ const getTrendingMedia = async (req: Request, res: Response) => {
 };
 
 const getHomePageMedia = async (req: Request, res: Response) => {
-    let trendingMedia = await mediaModel.find({}).sort({ playCount: -1 }).limit(5);
-    let movieMedia = await mediaModel.find({ mediaType: "video" }).sort({ playCount: -1 }).limit(5);
-    let musicMedia = await mediaModel.find({ mediaType: "audio" }).sort({ playCount: -1 }).limit(5);
 
-    res.status(202).json({
+    const mediaFields = {
+        _id: 1,
+        mediaName: 1,
+        mediaType: 1,
+        "artist.artistUserID": 1,
+        "mediaDetails.duration": 1,
+        thumbnailURL: 1,
+        playCount: 1,
+    }
+
+    let trendingMedia = await mediaModel.find({}, mediaFields).sort({ playCount: -1 }).limit(5);
+    let movieMedia = await mediaModel.find({ mediaType: "video", fileStatus: "READY" }, mediaFields).sort({ playCount: -1 }).limit(5);
+    let musicMedia = await mediaModel.find({ mediaType: "audio", fileStatus: "READY" }, mediaFields).sort({ playCount: -1 }).limit(5);
+
+    res.status(200).json({
         status: true,
         data: {
             trendingMedia,
