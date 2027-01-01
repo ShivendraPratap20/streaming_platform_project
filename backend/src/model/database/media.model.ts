@@ -102,6 +102,12 @@ const mediaSchema = new mongoose.Schema(
     hlsURL: { type: String },
     playCount: { type: Number },
     thumbnailURL: { type: String },
+    hlsStorage: {
+      provider: { type: String, enum: ["B2"] },
+      bucket: { type: String },
+      prefix: { type: String },
+      masterPlaylist: { type: String },
+    },
   },
   {
     timestamps: true,
